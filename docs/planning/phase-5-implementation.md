@@ -1,5 +1,8 @@
 # Phase 5 Implementation Plan — Observability & Security Hardening
 
+> **Status update (2026-12-09):** Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 **Status:** LOCKED 2026-08-13. Decisions ratified in a grilling session (three rounds, Q1–Q12 below). Ground-truth verified against live gcloud state and the running codebase before locking (IAM dump, firewall rules, `bq show`, Grafana 13.1 provisioning schema, Google provider alert-policy schema).
 **Reviewed:** 2026-08-13 by a single code-review subagent — 4 BLOCKER, 6 MAJOR, 7 MINOR findings, all fixed in-place below (no finding left open).
 **Position in the hierarchy:** Master Plan §5 (Phase 5 — Observability & Security Hardening) → this document → Phase 4's plan is the structural template.
@@ -77,7 +80,7 @@ Exit bar: **all 7 alerts demonstrated firing (5 Grafana → Slack, 2 Cloud Monit
 ## 4. Prerequisites
 
 - **Slack workspace + incoming webhook + `#wikistream` channel — Ahmed, first action of the phase.** Nothing in 5A's proof works without it. (Q3) **DONE 2026-08-13 — webhook URL received from Ahmed (not recorded in this repo — it is a secret). Value loads via `gcloud secrets versions add slack-webhook-url` after the 5A.5 apply creates the secret.**
-- **Gmail address for Cloud Monitoring notifications** (Ahmed's — the two CM alerts email it). Provide at 5B apply time as `alert_email` tfvar. **DONE 2026-08-13 — `ahmedikram30@gmail.com` (goes into `terraform.tfvars`, non-sensitive).**
+- **Gmail address for Cloud Monitoring notifications** (Ahmed's — the two CM alerts email it). Provide at 5B apply time as `alert_email` tfvar. **DONE 2026-08-13 — `[redacted]` (goes into `terraform.tfvars`, non-sensitive).**
 - **Demo window** (~90 min, immediately after the 5C deploy, before writing the Phase 5 log section). Chaos battery at §6.DEMO. **DONE 2026-08-13 — Ahmed: "we'll just run all that right after we complete phase 5" — no separate booking; runs the moment 5C's Go/No-Go is recorded, same session.**
 - **`ch-data` disk label verified** for the disk-almost-full filter: confirm via `df -hT /mnt/ch-data` that the device is `/dev/disk/by-id/google-ch-data` (expected from Phase 3A) and note the exact device name shown in Cloud Monitoring Metrics Explorer at build time (the plan's filter uses `metric.labels.device = "ch-data"` OR `metric.labels.mount_point = "/mnt/ch-data"` — pick whichever the agent emits; verified at §6.5B.3).
 - **Current GX row counts noted** (the gx-fail demo injects a false `GX_ROW_MIN`; the alert must not trip on the *real* hourly run during the battery — `GX_ROW_MIN` default 50000 is far below live volumes, so this is a sanity check, not a change).
@@ -395,9 +398,9 @@ resource "null_resource" "disable_default_firewall_rules" {
 }
 ```
 
-Why these four: `default-allow-ssh` (tcp:22, **0.0.0.0/0 — the VM's SSH is currently world-open**; the custom `allow-ssh` rule scoped to `209.35.91.152/32` then becomes the *only* SSH path), `default-allow-rdp` (3389, open, unused), `default-allow-icmp` (open, unused), `default-allow-internal` (10.128.0.0/9 — broader than the custom `allow-internal` 10.0.0.0/24 and otherwise redundant). `|| true` for idempotency (already-deleted on a re-apply). OS Login/metadata access is not firewall-governed, so the deletion cannot lock Ahmed out of the console — the worst case is losing direct TCP SSH, recoverable from Cloud Shell (§9).
+Why these four: `default-allow-ssh` (tcp:22, **0.0.0.0/0 — the VM's SSH is currently world-open**; the custom `allow-ssh` rule scoped to `[redacted]/32` then becomes the *only* SSH path), `default-allow-rdp` (3389, open, unused), `default-allow-icmp` (open, unused), `default-allow-internal` (10.128.0.0/9 — broader than the custom `allow-internal` 10.0.0.0/24 and otherwise redundant). `|| true` for idempotency (already-deleted on a re-apply). OS Login/metadata access is not firewall-governed, so the deletion cannot lock Ahmed out of the console — the worst case is losing direct TCP SSH, recoverable from Cloud Shell (§9).
 
-The custom rules stay exactly as-is (allow-ssh/grafana/clickhouse from `209.35.91.152/32`, allow-internal 10.0.0.0/24) — verified correct at Phase 2, tightened implicitly by removing the default overlays.
+The custom rules stay exactly as-is (allow-ssh/grafana/clickhouse from `[redacted]/32`, allow-internal 10.0.0.0/24) — verified correct at Phase 2, tightened implicitly by removing the default overlays.
 
 **Verify (agent, rule state):** `gcloud compute firewall-rules list --format='table(name,disabled,sourceRanges.list(),allowed[].ports.list())'` shows **no** `default-allow-*` rows and exactly 4 custom rows; `gcloud compute firewall-rules describe default-allow-ssh` → `NOT_FOUND`.
 
@@ -405,7 +408,7 @@ The custom rules stay exactly as-is (allow-ssh/grafana/clickhouse from `209.35.9
 
 PR: `iam-review.md`, `network.tf` null_resource. Merge → apply → confirm deletion (5C.2 Verify). **Then the live probe is Ahmed's (Q6):**
 
-- From **Cloud Shell** (egresses from a Google IP — provably not his): `curl -v --connect-timeout 5 http://34.148.138.220:3000/` and `http://34.148.138.220:8123/` → **connection refused/timeout** (screenshot).
+- From **Cloud Shell** (egresses from a Google IP — provably not his): `curl -v --connect-timeout 5 http://[redacted]:3000/` and `http://[redacted]:8123/` → **connection refused/timeout** (screenshot).
 - **Positive control** from home: same curls succeed (`:8123` returns CH HTTP 200 on `/`; `:3000` serves Grafana) — proves the block is IP-scoped, not a dead VM.
 - Optional: `ssh` from Cloud Shell → refused (timeout).
 
@@ -475,7 +478,7 @@ Then **Go/No-Go for Phase 5 (master plan §5) — an explicit final step, not a 
 
 ## 9. Troubleshooting notes
 
-- **SSH/grafana/clickhouse unreachable after 5C — IP changed:** the allow rules are scoped to `209.35.91.152/32`. From Cloud Shell (console access is not firewall-governed): `gcloud compute firewall-rules update allow-ssh --source-ranges=<new-ip>/32` (and `allow-grafana`, `allow-clickhouse` likewise). This is the documented recovery path, not an emergency.
+- **SSH/grafana/clickhouse unreachable after 5C — IP changed:** the allow rules are scoped to `[redacted]/32`. From Cloud Shell (console access is not firewall-governed): `gcloud compute firewall-rules update allow-ssh --source-ranges=<new-ip>/32` (and `allow-grafana`, `allow-clickhouse` likewise). This is the documented recovery path, not an emergency.
 - **Alert rule does not fire on the VM but fired locally:** provisioning is bind-mounted from the repo — `git pull` + `docker compose restart grafana` (boot.sh now does this every boot; if the VM wasn't rebooted, run it manually). Confirm via `GET /api/v1/provisioning/alert-rules`.
 - **`pipeline_health` empty / consumer rows missing:** heartbeat swallows insert errors by design — check the consumer log for the heartbeat's logged write failure, and confirm `wikistream` still has INSERT on `default.*` (boot.sh re-grants every boot).
 - **DLQ-rate alert shows 0 during a 100%-malformed demo:** you are running the naive `dead/inserted` formula — this plan's R2 uses `dead/(inserted+dead)` (Q10). Re-check the query model was exported from Explore, not hand-typed.

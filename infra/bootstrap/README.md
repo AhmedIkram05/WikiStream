@@ -47,6 +47,11 @@ it further requires custom roles or resource conditions; do that before sharing
 the project with other operators, and re-run the bootstrap apply so the change
 is recorded in state.
 
+Two narrower grants sit alongside the project roles above:
+
+- **State-bucket access is bucket-scoped, not project-wide**: `wikistream-deploy` additionally holds `roles/storage.objectAdmin` on the tfstate bucket only (`google_storage_bucket_iam_member.deploy_tfstate_object_admin`), so CI can read/write state without project-wide storage admin on every bucket. (The project-level `roles/storage.admin` above is still what lets Terraform create the staging/backup buckets in the first place.)
+- **APIs are enabled here, by hand**, so the first gated CI run and the first `infra/main` apply start from a ready project (`google_project_service.apis`): `compute`, `artifactregistry`, `secretmanager`, `iam`, `iamcredentials`, `sts` (WIF token exchange), `oslogin`, `cloudresourcemanager`, `bigquery`, `bigquerydatatransfer` (the scheduled daily rollup), `monitoring` and `logging` (`*.googleapis.com`).
+
 The ungated **image build** job does not use this identity. `wikistream-build`
 has only `roles/artifactregistry.writer` on the single `wikistream-consumer`
 repo, so a compromised build cannot reach BigQuery, Storage, Secret Manager or

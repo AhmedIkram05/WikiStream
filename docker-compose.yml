@@ -114,9 +114,9 @@ services:
   # Periodic data-quality gate. NOT a long-running service — boot-time `up -d`
   # runs it once (harmless, usually exits before boot.sh bootstraps the user)
   # and the hourly systemd timer drives it via
-  # `docker compose run --rm data_quality`. It uses the consumer image: after
-  # Great Expectations was retired, the gate needs only clickhouse-connect,
-  # which the consumer image already carries.
+  # `docker compose run --rm data_quality`. It uses the consumer image: the
+  # gate is the SQL data-quality check in consumer/src/data_quality.py and
+  # needs only clickhouse-connect, which the consumer image already carries.
   data_quality:
     logging: *default-logging
     build: ./consumer

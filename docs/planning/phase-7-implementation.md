@@ -1,5 +1,8 @@
 # Phase 7 Implementation Phase Plan — Performance & Cost Validation
 
+> **Status update (2026-12-09):** §11 cost figures are dated history (see inline note there); identifiers redacted 2026-12-09. Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 **Status:** LOCKED — 2026-08-14. No edits without a decision record.
 **Position in hierarchy:** Research Notes → Vision & ADR → master-plan.md (§5, Phase 7) → this plan.
 **Branch:** `feature/Coverage-Bar-&-Cost-Validation` (2 commits ahead of origin).
@@ -53,7 +56,7 @@ Exit bar: burst test demonstrates zero drops at a tested multiple of baseline ra
 
 - [x] Accumulation window complete: 50,239,373 real rows (verified 2026-08-14).
 - [x] Baseline measured: 565.5 ev/s avg; real peak 2,719 ev/s (above, §2).
-- [x] VM CH reachable from this host: `curl -G -u wikistream:$CH_PW http://34.148.138.220:8123/` (firewall allows 209.35.91.152/32).
+- [x] VM CH reachable from this host: `curl -G -u wikistream:$CH_PW http://[redacted]:8123/` (firewall allows [redacted]/32).
 - [x] Local compose CH + Grafana up; local consumer **stopped** (Phase 6 contamination discipline).
 - [ ] Local CH migrated: `./migrations/apply.sh` (CH_PASSWORD=wikistream_dev_password) — local database was dropped by test resets.
 - [ ] VM consumer idle state recorded (accumulation complete) — do not restart it during 7a/7b runs.
@@ -87,7 +90,7 @@ No production code changes: the harness/benchmark exercise the shipped consumer 
 | AC2 | Zero drops at every tested multiple | For each level: `raw_delta + dl_delta == sent` and `state.total == sent`, printed PASS |
 | AC3 | Correct DL routing under burst | Per-reason DL deltas equal injected counts exactly (`invalid_json`/`timestamp_unparseable`/`validation:missing`) |
 | AC4 | Peak burst rate sustained with zero drops recorded | 10× level (5,655 ev/s × 60 s = 339,300 events, zero drops) in log; feeder achieved ≥ 0.95 × target |
-| AC5 | Benchmark against the real dataset | `scripts/benchmark.py` (env CH_HOST=34.148.138.220) prints p50/p99 + rows scanned for raw and MV forms of Q1/Q2, MV speedup + scan reduction; numbers recorded in log |
+| AC5 | Benchmark against the real dataset | `scripts/benchmark.py` (env CH_HOST=[redacted]) prints p50/p99 + rows scanned for raw and MV forms of Q1/Q2, MV speedup + scan reduction; numbers recorded in log |
 | AC6 | Cost note written from real inventory with documented rates | §7.3: inventory table + itemized monthly total + vs $300 credit + teardown list |
 | AC7 | Log written | implementation-log.md Phase 7 entries 7.1–7.4 with Status/date/Evidence, Go/No-Go recorded |
 
@@ -118,7 +121,9 @@ Phase 8 inherits: this plan's results table, the implementation-log entries 7.1�
 
 ## 11. Cost/FinOps note (task 7.3)
 
-Written 2026-08-14 from live inventory (`gcloud` / `gsutil` / `bq` against project `wikistream-505003`) × public list prices (us-east1). Billing account: `0161E9-ED239E-CB2278` ("My Billing Account"). No billing export exists — the note is a projected run-rate, not a spend statement.
+Written 2026-08-14 from live inventory (`gcloud` / `gsutil` / `bq` against project `wikistream-505003`) × public list prices (us-east1). Billing account: `[redacted]` ("My Billing Account"). No billing export exists — the note is a projected run-rate, not a spend statement.
+
+> **Note (2026-12-09):** the $41.65 total in §11.1 below is kept as the dated 2026-08-14 receipt; `README.md` + `docs/deep-dives.md` use the updated $41.04 after the implementation-log §9.12.5 delta.
 
 ### 11.1 Inventory and itemized monthly run-rate
 
@@ -127,7 +132,7 @@ Written 2026-08-14 from live inventory (`gcloud` / `gsutil` / `bq` against proje
 | Compute | `wikistream-vm` e2-medium, RUNNING since 2026-08-13, us-east1-b | $0.0359/h | $26.21 |
 | Disk | `wikistream-vm` 50 GB pd-standard (boot) | $0.10/GB/mo | $5.00 |
 | Disk | `ch-data` 50 GB pd-standard | $0.10/GB/mo | $5.00 |
-| Static IP | `wikistream-ip` 34.148.138.220, regional us-east1 | $0.005/h | $3.65 |
+| Static IP | `wikistream-ip` [redacted], regional us-east1 | $0.005/h | $3.65 |
 | GCS | `wikistream-505003-backups` 46.4 GB STANDARD (lifecycle: delete age 2 d) | $0.020/GB/mo | $0.93 |
 | GCS | `wikistream-505003-bq-staging` 8.8 GB STANDARD (lifecycle: delete age 7 d) | $0.020/GB/mo | $0.18 |
 | GCS | `wikistream-505003-terraform-state` 104 KB | $0.020/GB/mo | ~$0.00 |

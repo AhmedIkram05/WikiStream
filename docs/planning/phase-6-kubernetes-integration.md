@@ -1,5 +1,8 @@
 # Phase 6 — Kubernetes Integration (WikiStream)
 
+> **Status update (2026-12-09):** **NOT implemented and NOT ready** — the "Status: Ready" line below is stale; no GKE/Helm/ArgoCD/ESO/`state_gcs.py`/`healthz.py`/CronJobs exist in this repo as of 2026-12-09; running architecture remains single-VM + Docker Compose + systemd timers. Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 **Status:** Ready — v4 ephemeral (2026-09-06) — per-project cluster, owned + torn down with WikiStream
 **Owner:** Ahmed
 **Goal:** Get credible K8s on the DE CV with the laziest *honest* integration. No fake scaling.

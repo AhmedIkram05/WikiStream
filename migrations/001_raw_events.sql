@@ -2,11 +2,11 @@
 -- Typed raw_events. All typed columns are MATERIALIZED over `event`, so the
 -- consumer's insert shape (inserted_at, event) is unchanged (Q1): they
 -- compute at insert and backfill, feeding the MVs, dashboards, warehouse
--- export, and Phase 4's GX checks.
+-- export, and Phase 4's SQL data-quality gate (consumer/src/data_quality.py).
 -- Raw TTL = 1 day (ADR-006 rev 2026-09-10): sized by capacity arithmetic, not by
 -- aspiration — measured ~0.47 KB/row at ~20M rows/day puts 30 days at ~280 GB
 -- against a 53 GB disk; the TTL could never fire there. Every live consumer
--- (dashboards, GX rolling window, parity slice) needs <= 24h; BQ (hourly KPIs,
+-- (dashboards, the SQL data-quality rolling window, parity slice) needs <= 24h; BQ (hourly KPIs,
 -- 10% deterministic sample, kpi_daily) owns the history.
 -- max_suspicious_broken_parts = 1000: broken-parts-after-reset mitigation
 -- (implementation-log §2.6) — every PR deploy is a reset, and 001 is its

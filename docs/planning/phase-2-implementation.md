@@ -1,5 +1,8 @@
 # Phase 2 Implementation Plan — GCP Deployment of the Skeleton
 
+> **Status update (2026-12-09):** Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 **Status:** LOCKED 2026-08-10. Decisions ratified in a grilling session with
 Ahmed (questions Q1–Q8 below; Q9–Q10 executor-decided and flagged for review).
 This document is the input for an agentic coding tool — every acceptance

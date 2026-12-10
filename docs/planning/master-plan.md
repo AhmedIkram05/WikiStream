@@ -1,5 +1,8 @@
 # WikiStream — Master Plan
 
+> **Status update (2026-12-09):** Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 **Status:** Locked, pending Implementation Phase Plans
 **Position in the document hierarchy:** Research Notes (why the project exists) → Vision & ADR (what it is, why each architectural decision was made) → **this document** (how it gets built, in what order) → Implementation Phase Plans (exact tasks, commands, file structure, tests — one per phase below).
 **What this document does not do:** re-decide anything locked in the ADR, introduce new technology, or specify implementation detail. Every phase below traces back to specific ADR numbers rather than restating their content — see the traceability matrix in §6.

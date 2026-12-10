@@ -2,7 +2,7 @@
 # OnFailure hook for the WikiStream batch oneshots (see wikistream-fail-notify@.service):
 # a failed run only lands in the journal, and the freshness panel needs ~2h to
 # turn red. This turns systemd's on-failure signal into an instant Slack page,
-# so export/parity/backup/GX crashes page at :03, not at the next dashboard look.
+# so export/parity/backup/data-quality crashes page at :03, not at the next dashboard look.
 set -euo pipefail
 
 ENV_FILE="${WIKISTREAM_ENV_FILE:-/opt/wikistream/.env}"
