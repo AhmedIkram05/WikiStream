@@ -1,5 +1,8 @@
 # Coverage Boundary — Business-Critical Modules (ADR-009)
 
+> **Status update (2026-12-09):** Gated set is now 7 modules including `data_quality`; `gx/` deleted. Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 **Status:** Locked at Phase 0 (2026-08-09). The boundary is fixed now; the
 paths below are predicted and will be corrected when Phase 1 lands the real
 structure. The *set* of modules is the deliverable — Phase 6 wires pytest-cov

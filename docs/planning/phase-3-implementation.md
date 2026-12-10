@@ -1,5 +1,8 @@
 # Phase 3 Implementation Plan — Full Data Model, KPI Dashboard, Warehouse Tier
 
+> **Status update (2026-12-09):** 30-day TTL/audit below superseded where it conflicts — raw TTL is 1 day. Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 **Status:** LOCKED 2026-08-11. Decisions ratified in a grilling session with
 Ahmed (questions Q1–Q12 below). This document is the input for an agentic
 coding tool — every acceptance criterion is self-checkable (pass/fail an agent
@@ -77,7 +80,7 @@ Plus handoffs that are **constraints, not choices**:
 ## 4. Prerequisites
 
 - Phase 2 exit criteria met (log) **and** Gate 1 recorded GO-with-caveat — ALREADY on record in implementation-log §2.8; task 3.1.8 confirms + cross-references it (log §2.7's cold-reapply recommendation is answered by the 3A deploy + AC1's CI clean-DB apply + the ch-data disk).
-- `infra/bootstrap` + `infra/main` in their applied state from Phase 2 run #4 (VM running, static IP 34.148.138.220, stack green).
+- `infra/bootstrap` + `infra/main` in their applied state from Phase 2 run #4 (VM running, static IP [redacted], stack green).
 - **Build-time re-verification checklist** (Vision §9; verify at build):
 
 | Item | Status |

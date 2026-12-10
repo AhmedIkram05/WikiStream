@@ -1,5 +1,8 @@
 # 5. Kubernetes extensions to all 3 CVs — REVISED 2026-09-02 (post-WikiStream v3 slim grill)
 
+> **Status update (2026-12-09):** K8s material below NOT implemented — no GKE/Helm/ArgoCD/ESO/`state_gcs.py`/`healthz.py`/CronJobs exist in this repo as of 2026-12-09. Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 > Superseded 2026-09-06: shared → ephemeral. Retained for per-project details only.
 
 ## Kubernetes platform — per-project ephemeral GKE Autopilot, three project-native integrations (not LAAD-anchored — superseded; shared superseded 2026-09-06)

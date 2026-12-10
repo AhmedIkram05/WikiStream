@@ -1,5 +1,8 @@
 # WikiStream — Streaming Analytics Platform: Vision & Architecture Decision Record
 
+> **Status update (2026-12-09):** Version table below superseded — Python prod image 3.15 / CI 3.13; provider lock 8.12.0. Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 **Status:** Locked — v5 (v2 refactored after critical review; v3 added Cloud Monitoring + Artifact Registry; v4 added BigQuery warehouse layer; v5 added BQ freshness panel + scheduled parity check)
 **Working name:** WikiStream
 **Portfolio slot:** Data Engineering CV, project 3 of 3 (after W3C ETL, LAAD)

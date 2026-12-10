@@ -1,5 +1,8 @@
 # Phase 4 Implementation Plan — Consumer Resilience, Data Quality (GX), and Backup/Restore
 
+> **Status update (2026-12-09):** GX material below superseded — gate is now SQL `data_quality` (ADR-0015); `gx/` deleted. Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 **Status:** LOCKED 2026-08-12. Decisions ratified in a grilling session with
 Ahmed (questions Q1–Q12 below). This document is the input for an agentic
 coding tool — every acceptance criterion is self-checkable (pass/fail an agent
@@ -111,7 +114,7 @@ Plus handoffs that are **constraints, not choices**:
 ## 4. Prerequisites
 
 - Phase 3 exit criteria met (implementation-log Phase 3, AC1–AC21) **and** Gate 1 recorded GO-with-caveat — ALREADY on record; Phase 4 opening cross-references it (§8).
-- `infra/bootstrap` + `infra/main` in their applied state from Phase 3 (VM running, static IP 34.148.138.220, stack green, parity green).
+- `infra/bootstrap` + `infra/main` in their applied state from Phase 3 (VM running, static IP [redacted], stack green, parity green).
 - ch-data disk attached and mounted (Phase 3 carry-forward); `startup.sh` is FROZEN — every Phase 4 change lands in git-tracked files (compose, boot.sh, migrations, config/, scripts/, infra TF) that are pulled/applied at boot. **No startup.sh edit anywhere in Phase 4 → no ForceNew → no manual re-attach-disk dance.**
 - **Build-time re-verification checklist** (Vision §9; verify at build — every item gets a log outcome line, "confirmed" vs "fallback used: X"):
 
@@ -808,7 +811,7 @@ fails without a recorded, understood fix.
   it (VM metadata, iops/disk metrics, uptime checks) rather than inventing it.
 - **Remaining Phase 5 surface (from master plan):** 3 Grafana alerts (parity,
   GX, DLQ-rate) + Cloud Monitoring/Ops Agent + IAM review + firewall +
-  IP-lockout caution (static IP 34.148.138.220 is the only public face).
+  IP-lockout caution (static IP [redacted] is the only public face).
 - **Phase 6 now has REAL modules to enforce:** models.py/batcher.py/
   dead_letter.py/healthcheck.py/gx suite moved predicted → real in the
   coverage boundary, with their suites already at/near the Phase 6 bar.

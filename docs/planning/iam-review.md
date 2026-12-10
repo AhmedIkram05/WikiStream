@@ -1,5 +1,8 @@
 # IAM Review — wikistream-505003
 
+> **Status update (2026-12-09):** Dated IAM audit snapshot (2026-08-14); email identifiers redacted 2026-12-09. Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 Review date: **2026-08-14**. Project: **wikistream-505003**. Reviewer: orchestrator agent, on behalf of Ahmed. Purpose (Phase 5C.1): **enumerate → justify → tighten** every IAM binding in the project. Every row in the matrix below was verified against live `gcloud`/`bq` `get-iam-policy` output (the per-resource commands listed in Methodology) rather than assumed — this is an audit document that records *why* each binding exists. No binding is removed in this phase; the conclusion is **reviewed, retained with rationale**. The material security finding of Phase 5C is the default firewall rules, which are covered separately in §5C.2 (this doc points there; see Findings D6).
 
 ## Methodology
@@ -16,10 +19,10 @@ All verification was performed against the **live policy state on 2026-08-14**. 
 
 ## Principal index
 
-- `wikistream-deploy@wikistream-505003.iam.gserviceaccount.com` — CI/deploy service account (GitHub Actions deployer; runs `terraform apply`)
-- `wikistream-vm@wikistream-505003.iam.gserviceaccount.com` — VM service account (runtime workloads: consumer, exporter, ClickHouse host, Ops Agent)
-- `984854414993-compute@developer.gserviceaccount.com` — project default Compute Engine SA (intentionally unused)
-- `jess154lacroix@gmail.com` — human operator/owner
+- `[redacted]` — CI/deploy service account (GitHub Actions deployer; runs `terraform apply`)
+- `[redacted]` — VM service account (runtime workloads: consumer, exporter, ClickHouse host, Ops Agent)
+- `[redacted]` — project default Compute Engine SA (intentionally unused)
+- `[redacted]` — human operator/owner
 - GCP-owned service agents — infra-owned, listed for completeness, NOT review targets
 
 ## Before/after matrix
@@ -47,9 +50,9 @@ One row per principal × binding. **Before/After** values: "Present → Retained
 | `wikistream-vm@…` | AR repo `wikistream-consumer` (us-central1) | `roles/artifactregistry.reader` | Present | Retained | VM pulls the consumer image at boot (systemd unit). |
 | `wikistream-vm@…` | gs://wikistream-505003-backups | `roles/storage.objectCreator` + `roles/storage.objectViewer` + `roles/storage.legacyBucketReader` | Present | Retained | Runtime writes backups (objectCreator) and reads them back (objectViewer); legacyBucketReader lets the SA list bucket contents. |
 | `wikistream-vm@…` | gs://wikistream-505003-bq-staging | `roles/storage.objectCreator` + `roles/storage.objectViewer` | Present | Retained | **DEVIATION (D5)** — this bucket does **not** carry `legacyBucketReader` (the plan's row grouped both buckets as "objectCreator/objectViewer/legacyBucketReader ×2"). Actual state has it only on backups. Retained as-is: the staging bucket is written then handed to BigQuery via URI; listing is not needed. |
-| `984854414993-compute@developer.gserviceaccount.com` | Project | (no bindings) | Present (clean) | Retained | Default SA intentionally unused; zero surface. Confirms the plan's "none (verified)" claim against the live policy dump. |
-| `jess154lacroix@gmail.com` | Project | `roles/owner` + `roles/compute.osLogin` | Present | Retained | Human operator; owner is the bootstrap grant; osLogin allows SSH without firewall-exposed SSH keys (paired with 5C.2 firewall lockdown). |
-| GCP service agents | Project | `compute.instanceGroupManagerServiceAgent` (`984854414993@cloudservices.gserviceaccount.com`), `compute.serviceAgent` (`service-984854414993@compute-system.iam.gserviceaccount.com`), `artifactregistry.serviceAgent` (`service-984854414993@gcp-sa-artifactregistry.iam.gserviceaccount.com`) | Present | Retained | GCP-managed infrastructure agents; not review targets, recorded for completeness. |
+| `[redacted]` | Project | (no bindings) | Present (clean) | Retained | Default SA intentionally unused; zero surface. Confirms the plan's "none (verified)" claim against the live policy dump. |
+| `[redacted]` | Project | `roles/owner` + `roles/compute.osLogin` | Present | Retained | Human operator; owner is the bootstrap grant; osLogin allows SSH without firewall-exposed SSH keys (paired with 5C.2 firewall lockdown). |
+| GCP service agents | Project | `compute.instanceGroupManagerServiceAgent` (`[redacted]`), `compute.serviceAgent` (`[redacted]`), `artifactregistry.serviceAgent` (`[redacted]`) | Present | Retained | GCP-managed infrastructure agents; not review targets, recorded for completeness. |
 
 Dataset-level access entries (from `bq show --format=prettyjson wikistream:wikistream`): dataset `wikistream` shows **WRITER** for `projectWriters` + `wikistream-vm`, **OWNER** for `projectOwners` + `wikistream-deploy`, **READER** for `projectReaders` — all retained, matching the plan's Dataset WRITER/OWNER/READER rows.
 

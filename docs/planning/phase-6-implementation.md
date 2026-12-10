@@ -1,5 +1,8 @@
 # Phase 6 Implementation Phase Plan — Coverage Bar Enforcement
 
+> **Status update (2026-12-09):** GX gate below deleted; gated set now 7 modules including `data_quality`. Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 **Status:** LOCKED — 2026-08-14. No edits without a decision record.
 **Reviewed by:** code-review subagent (post-implementation).
 **Position in hierarchy:** Research Notes → Vision & ADR → master-plan.md (§5, Phase 6) → coverage-boundary.md (the gate spec) → this plan. ADR-009 closes out here.

@@ -22,7 +22,11 @@ wiping the ClickHouse volume with no network).
 ## Re-import pattern
 
 Target schema lives in `migrations/001_raw_events.sql` (typed table;
-`002`/`003` document the v1 backfill history). The shape used on the VM was,
+`002`/`003` document the v1 backfill history). On a fresh local stack,
+bootstrap the `wikistream` user first - run
+`migrations/bootstrap-user.dev.sql` as the default user (the same step the
+CI `analytics-tests`/`compose-smoke` jobs run before `apply.sh`); the
+migration runner does not create that user. The shape used on the VM was,
 in effect:
 
 ```bash

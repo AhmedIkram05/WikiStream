@@ -1,5 +1,8 @@
 # Phase 1 Implementation Plan — Walking Skeleton, Local
 
+> **Status update (2026-12-09):** Historical/locked planning document (2026) — superseded in part. Great Expectations was deleted and replaced by the SQL data-quality gate (ADR-0015); raw TTL is 1 day (not 30d); synchronous inserts (`async_insert=0`); migrations 000–016; the K8s material in ADR-0012…0014 / phase-6-k8s was never implemented. Read `README.md` + `docs/deep-dives.md` for current architecture.
+>
+
 **Status:** LOCKED 2026-08-09. Decisions ratified in a grilling session with
 Ahmed (questions Q1–Q7 below). Reviewed 2026-08-09 by three parallel
 subagents (technical / logic / impressiveness review) — 36 findings, all
