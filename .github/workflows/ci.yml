@@ -54,7 +54,7 @@ jobs:
           # Overall pipeline bar: everything in src/ >= 90%. --cov-report=xml feeds Codecov.
           uv run --project consumer pytest -q --tb=short -m "not ch" --cov=src --cov-report=term-missing --cov-report=xml --cov-fail-under=90
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage.xml
@@ -93,7 +93,7 @@ jobs:
           CH_HOST=localhost CH_USER=wikistream CH_PASSWORD=wikistream_dev_password uv run --project consumer pytest -q --tb=short -m ch --cov=src --cov-report=term-missing --cov-report=xml:ch-coverage.xml
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ch-coverage.xml
@@ -112,7 +112,7 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
         with:
           workload_identity_provider: projects/984854414993/locations/global/workloadIdentityPools/wikistream-ci/providers/github
           service_account: ${{ vars.GCP_DEPLOY_SA || 'wikistream-deploy@wikistream-505003.iam.gserviceaccount.com' }}
